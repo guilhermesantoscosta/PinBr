@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#faeec9">
 <title>PinBr</title>
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -14,11 +17,31 @@
 <g id="tv"><path d="M10 0C34 60 0 110 30 170S12 230 26 256" fill="none" stroke="#2e7d32" stroke-width="3"/><g fill="#43a047" stroke="#d4e157" stroke-width="1"><use href="#hj" transform="translate(14 22) rotate(20) scale(1.5)"/><use href="#hj" transform="translate(30 60) rotate(-20) scale(1.5)"/><use href="#hj" transform="translate(14 100) rotate(20) scale(1.5)"/><use href="#hj" transform="translate(30 140) rotate(-20) scale(1.5)"/><use href="#hj" transform="translate(28 178) rotate(15) scale(1.5)"/><use href="#hj" transform="translate(16 215) rotate(-15) scale(1.4)"/><use href="#hj" transform="translate(26 248) rotate(10) scale(1.4)"/></g></g>
 </defs></svg>
 <svg class="p bl" viewBox="0 0 200 260"><use href="#bp"/></svg><svg class="p br" viewBox="0 0 200 260"><use href="#bp"/></svg><svg class="p tl" viewBox="0 0 200 260"><use href="#tv"/></svg><svg class="p tr" viewBox="0 0 200 260"><use href="#tv"/></svg></div>
-<h1>Pin<span>Br</span></h1>
-<div class="hud"><div>Pontos<b id="sc">0</b></div><div>Bolas<b id="bl">3</b></div><div>Recorde<b id="hs">0</b></div></div>
-<div class="wrap"><canvas id="c"></canvas>
-<div id="ov"><h2>PinBr</h2><p id="ovt">Segure o botão Lançar, solte e mande a bolinha. Acerte os filtros de barro, os copos americanos, o bambu e o caramelo!</p><button id="go">Jogar</button></div></div>
-<div class="ctl"><button id="bL">◀ Portão</button><button id="bP" class="mid">Lançar</button><button id="bR">Portão ▶</button></div>
+
+<div id="game-root">
+  <div class="topbar">
+    <h1>Pin<span>Br</span></h1>
+    <div class="hud">
+      <div>Pontos<b id="sc">0</b></div>
+      <div>Bolas<b id="bl">3</b></div>
+      <div>Recorde<b id="hs">0</b></div>
+    </div>
+    <button id="fsBtn" class="fs-btn" aria-label="Tela cheia" title="Tela cheia">
+      <svg class="icon-enter" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
+      <svg class="icon-exit" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v4a1 1 0 0 1-1 1H4M15 4v4a1 1 0 0 0 1 1h4M9 20v-4a1 1 0 0 0-1-1H4M15 20v-4a1 1 0 0 1 1-1h4"/></svg>
+    </button>
+  </div>
+
+  <div class="wrap">
+    <canvas id="c"></canvas>
+    <div id="ov">
+      <h2>PinBr</h2>
+      <p id="ovt">Toque na <b>metade esquerda</b> para o portão esquerdo e na <b>metade direita</b> para o direito. Segure a <b>faixa mais à direita</b> para carregar o lançamento e solte para jogar!</p>
+      <button id="go">Jogar</button>
+    </div>
+  </div>
+</div>
+
 <script src="js/data.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/draw.js"></script>
