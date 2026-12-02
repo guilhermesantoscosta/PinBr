@@ -9,7 +9,7 @@ Um pinball de quintal brasileiro feito em HTML5 + Canvas puro. Filtros de barro,
 
 ## Jogue agora
 
-**[SEU_USER.github.io/pinbr](https://guilhermesantoscosta.github.io/PinBr/)**
+**[jogue aqui](https://guilhermesantoscosta.github.io/PinBr/)**
 
 ## Sobre
 
