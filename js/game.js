@@ -1,5 +1,5 @@
+// ── física base ──────────────────────────────────────────
 function newBall(){b={x:486,y:648,vx:0,vy:0,r:8};}
-
 function hud(){$('sc').textContent=score;$('bl').textContent=balls;$('hs').textContent=hi;}
 
 function add(p,x,y,note){
@@ -81,10 +81,8 @@ function update(){
   fl[0].on=keys.L;fl[1].on=keys.R;
   if(charging)power=Math.min(1,power+.022);
   if(state!='play')return;
-
   for(let i=0;i<4;i++)sub();
   lt();
-
   if(b.y>H+20){
     balls--;hud();
     if(balls<=0){
@@ -104,16 +102,15 @@ function launch(){
 
 function loop(){update();draw();requestAnimationFrame(loop);}
 
-// ── input ─────────────────────────────────────────────────
+// ── input ────────────────────────────────────────────────
 const keys={L:false,R:false};
 const KL=['ArrowLeft','KeyZ','KeyA'],KR=['ArrowRight','KeyM','KeyL','Slash','KeyD'];
 
 function showOv(t,p,btn){$('ov').querySelector('h2').textContent=t;$('ovt').textContent=p;$('go').textContent=btn;$('ov').style.display='flex';}
-
 function start(){score=0;balls=3;dogHits=0;newBall();state='play';power=0;$('ov').style.display='none';hud();}
-
 $('go').onclick=start;
 
+// Teclado (desktop)
 addEventListener('keydown',e=>{
   if(KL.includes(e.code))keys.L=true;
   else if(KR.includes(e.code))keys.R=true;
@@ -127,13 +124,81 @@ addEventListener('keyup',e=>{
   else if(e.code=='Space'&&charging){charging=false;launch();}
 });
 
-function hold(id,on,off){
-  const el=$(id);
-  el.addEventListener('pointerdown',e=>{e.preventDefault();on();});
-  ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,off));
-}
-hold('bL',()=>keys.L=true,()=>keys.L=false);
-hold('bR',()=>keys.R=true,()=>keys.R=false);
-hold('bP',()=>{if(state=='play')charging=true;},()=>{if(charging){charging=false;launch();}});
+// ── Touch / mouse no canvas ──────────────────────────────
+// Zonas (coordenadas do canvas 520×720):
+//   x < 260       → portão esquerdo
+//   260 ≤ x < 460 → portão direito
+//   x ≥ 460       → lançador (só quando a bola está no início)
+// Apenas a faixa inferior do canvas (y > H*0.62) recebe toques.
+const activePointers = new Map();
+const LAUNCH_X = 460;
+const ZONE_Y   = H * 0.62;
 
+function canvasPos(e){
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) * (W / r.width),
+           y: (e.clientY - r.top)  * (H / r.height) };
+}
+
+cv.addEventListener('pointerdown', e=>{
+  e.preventDefault();
+  if(cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
+  const {x, y} = canvasPos(e);
+  if(y < ZONE_Y) return; // acima da zona de toque: ignora
+
+  // Lançador
+  if(x >= LAUNCH_X && state==='play' && b && b.x>474 && b.y>620){
+    charging = true;
+    activePointers.set(e.pointerId, 'launcher');
+    return;
+  }
+  // Portão esquerdo / direito
+  if(x < W*0.5){
+    keys.L = true;
+    activePointers.set(e.pointerId, 'L');
+  } else {
+    keys.R = true;
+    activePointers.set(e.pointerId, 'R');
+  }
+}, { passive:false });
+
+function releasePointer(e){
+  const role = activePointers.get(e.pointerId);
+  if(role==='L') keys.L = false;
+  else if(role==='R') keys.R = false;
+  else if(role==='launcher' && charging){ charging = false; launch(); }
+  activePointers.delete(e.pointerId);
+}
+cv.addEventListener('pointerup', releasePointer);
+cv.addEventListener('pointercancel', releasePointer);
+cv.addEventListener('lostpointercapture', releasePointer);
+
+// ── Fullscreen ───────────────────────────────────────────
+const gameRoot = $('game-root');
+const fsBtn = $('fsBtn');
+
+function toggleFullscreen(){
+  if(!document.fullscreenElement){
+    const req = gameRoot.requestFullscreen || gameRoot.webkitRequestFullscreen || gameRoot.msRequestFullscreen;
+    if(req){
+      req.call(gameRoot).catch(()=>{ /* iOS: fallback silencioso */ });
+    } else {
+      // iOS Safari: esconde a barra de URL ao máximo
+      window.scrollTo(0, 1);
+    }
+  } else {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if(exit) exit.call(document);
+  }
+}
+fsBtn.addEventListener('click', toggleFullscreen);
+
+document.addEventListener('fullscreenchange', ()=>{
+  const isFs = !!document.fullscreenElement;
+  gameRoot.classList.toggle('is-fullscreen', isFs);
+  fsBtn.setAttribute('aria-label', isFs ? 'Sair da tela cheia' : 'Tela cheia');
+  fsBtn.title = isFs ? 'Sair da tela cheia' : 'Tela cheia';
+});
+
+// ── boot ─────────────────────────────────────────────────
 newBall();hud();loop();
